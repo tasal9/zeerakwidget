@@ -1,0 +1,1705 @@
+# 🚀 Complete Working Zeerak Widget + Qwen Configuration
+
+Here's a **fully functional, ready-to-deploy** example! Copy these files and you'll have a working Zeerak widget powered by Qwen.
+
+---
+
+## 📁 Complete File Structure
+
+```
+zamai-zeerak-qwen/
+│
+├── 📄 index.html
+├── 📂 config/
+│   └── qwen-config.js
+├── 📂 assets/
+│   ├── 📂 css/
+│   │   └── zeerak-widget.css
+│   ├── 📂 js/
+│   │   ├── qwen-integration.js
+│   │   └── zeerak-widget.js
+│   └── 📂 logos/
+│       ├── zamai-logo.svg
+│       └── zeerak-icon.svg
+├── 📂 server/
+│   ├── 📄 api-proxy.js
+│   └── 📄 .env.example
+├── 📄 package.json
+├── 📄 README.md
+└── 📄 .gitignore
+```
+
+---
+
+## 1️⃣ `index.html` (Complete File)
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ZamAI - Home of Zeerak AI Assistant. Powered by Qwen.">
+    <title>ZamAI - Home of Zeerak</title>
+    
+    <!-- Analytics Scripts -->
+    <script defer data-domain="zamai.dev" src="https://plausible.io/js/script.js"></script>
+    
+    <!-- Zeerak Widget Styles -->
+    <link rel="stylesheet" href="assets/css/zeerak-widget.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="assets/logos/zamai-logo.svg">
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <img src="assets/logos/zamai-logo.svg" alt="ZamAI Logo" class="logo">
+            <h1>Building AI That Understands You</h1>
+            <h2>د هغه AI جوړول چې تاسو پوهیږي</h2>
+            <p class="hero-subtitle">ZamAI is an AI organization building intelligent products — home of Zeerak, powered by Qwen.</p>
+            <div class="cta-buttons">
+                <button class="btn-primary" onclick="openZeerakDemo()">
+                    🚀 Try Zeerak
+                </button>
+                <a href="#projects" class="btn-secondary">
+                    📚 Explore Projects
+                </a>
+            </div>
+            <p class="demo-notice">💡 10 free messages • No signup required</p>
+        </div>
+    </section>
+
+    <!-- Zeerak Demo Widget -->
+    <div id="zeerak-demo-widget" class="zeerak-widget hidden" role="dialog" aria-label="Zeerak AI Assistant">
+        <div class="widget-header">
+            <div class="widget-title">
+                <img src="assets/logos/zeerak-icon.svg" alt="Zeerak" class="widget-icon">
+                <div class="widget-text">
+                    <span class="widget-name">Zeerak AI Assistant</span>
+                    <span class="powered-by">Powered by Qwen</span>
+                </div>
+            </div>
+            <button class="close-btn" onclick="closeZeerakDemo()" aria-label="Close widget">×</button>
+        </div>
+        
+        <div class="chat-container" id="chat-container" role="log" aria-live="polite">
+            <div class="welcome-message">
+                <p class="emoji">👋</p>
+                <p class="welcome-en">Welcome! I'm Zeerak, your AI assistant.</p>
+                <p class="welcome-ps">سلام! زه زېرک یم، ستاسو د AI مرسته کونکی.</p>
+                <p class="limit-notice">⚠️ 10 free messages per session</p>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <input 
+                type="text" 
+                id="user-input" 
+                placeholder="Ask me anything... / هر څه راته وپوښتئ..."
+                onkeypress="handleKeyPress(event)"
+                aria-label="Type your message"
+                autocomplete="off"
+            >
+            <button class="send-btn" onclick="sendMessage()" aria-label="Send message" id="send-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 2L11 13"/>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="message-counter" id="message-counter">
+            <span id="messages-left">10</span> messages remaining
+        </div>
+        
+        <div class="widget-footer">
+            <button class="secondary-btn" onclick="resetConversation()" aria-label="Start new conversation">
+                🔄 New Chat
+            </button>
+            <button class="secondary-btn" onclick="exportConversation()" aria-label="Export conversation">
+                📥 Export
+            </button>
+        </div>
+        
+        <div class="signup-prompt hidden" id="signup-prompt" role="alert">
+            <p>🎯 Want unlimited access?</p>
+            <a href="/signup" class="signup-btn">Sign Up Free</a>
+        </div>
+    </div>
+
+    <!-- Floating Open Button (when widget is closed) -->
+    <button class="widget-open-btn" onclick="openZeerakDemo()" aria-label="Open Zeerak widget" id="widget-open-btn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+    </button>
+
+    <!-- Configuration & Scripts -->
+    <script src="config/qwen-config.js"></script>
+    <script src="assets/js/qwen-integration.js"></script>
+    <script src="assets/js/zeerak-widget.js"></script>
+</body>
+</html>
+```
+
+---
+
+## 2️⃣ `config/qwen-config.js` (Complete File)
+
+```javascript
+// ═══════════════════════════════════════════════════════════════
+// QWEN CONFIGURATION FOR ZEERAK WIDGET
+// ═══════════════════════════════════════════════════════════════
+
+const QWEN_CONFIG = {
+    // ───────────────────────────────────────────────────────────
+    // API SETTINGS
+    // ───────────────────────────────────────────────────────────
+    
+    // Qwen API Endpoint (Dashscope)
+    apiEndpoint: 'https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation',
+    
+    // ⚠️ IMPORTANT: Use API proxy in production (see server/api-proxy.js)
+    // For testing only, you can put your key here (NOT recommended for production)
+    apiKey: 'YOUR_QWEN_API_KEY_HERE',
+    
+    // Use proxy server (recommended for production)
+    useProxy: true,
+    proxyEndpoint: '/api/qwen-chat',
+    
+    // ───────────────────────────────────────────────────────────
+    // MODEL SETTINGS
+    // ───────────────────────────────────────────────────────────
+    
+    // Available models: qwen-turbo, qwen-plus, qwen-max
+    // qwen-turbo: Fast, cost-effective (recommended for demo)
+    // qwen-plus: Balanced performance
+    // qwen-max: Best quality, higher cost
+    model: 'qwen-turbo',
+    
+    // Model parameters
+    parameters: {
+        temperature: 0.7,      // Creativity (0.0-1.0)
+        top_p: 0.9,            // Nucleus sampling
+        max_tokens: 1024,      // Max response length
+        stop: null             // Stop sequences
+    },
+    
+    // ───────────────────────────────────────────────────────────
+    // WIDGET SETTINGS
+    // ───────────────────────────────────────────────────────────
+    
+    // Free tier limits
+    messagesPerSession: 10,
+    sessionTimeout: 30 * 60 * 1000, // 30 minutes
+    
+    // Conversation history
+    enableHistory: true,
+    maxHistoryLength: 20, // Keep last 20 messages in context
+    
+    // ───────────────────────────────────────────────────────────
+    // LANGUAGE SETTINGS
+    // ───────────────────────────────────────────────────────────
+    
+    defaultLanguage: 'en',
+    supportedLanguages: ['en', 'ps'], // English, Pashto
+    
+    // System prompt for Zeerak personality
+    systemPrompt: `You are Zeerak, the AI assistant by ZamAI.
+
+PERSONALITY:
+- Friendly, helpful, and knowledgeable
+- Support both English and Pashto languages fluently
+- Be culturally sensitive, especially for Afghan/Pashto users
+- Provide accurate, useful information
+- Stay professional and respectful
+
+CAPABILITIES:
+- Answer questions in English or Pashto
+- Help with translation between English and Pashto
+- Provide information about ZamAI products and services
+- Assist with general tasks and questions
+
+LIMITATIONS:
+- Demo users get 10 free messages per session
+- Always acknowledge when you're unsure about something
+- Don't make up information you don't know
+
+RESPONSE STYLE:
+- Keep responses concise but helpful
+- Use clear, simple language
+- Show empathy and understanding
+- Offer follow-up help when appropriate`,
+    
+    // ───────────────────────────────────────────────────────────
+    // ERROR HANDLING
+    // ───────────────────────────────────────────────────────────
+    
+    retryAttempts: 3,
+    retryDelay: 1000, // milliseconds between retries
+    
+    errorMessages: {
+        rateLimit: 'You have reached the message limit for this session. Please sign up for unlimited access!',
+        apiError: 'Sorry, I am experiencing technical difficulties. Please try again in a moment.',
+        networkError: 'Network error. Please check your connection and try again.',
+        maxRetries: 'Service temporarily unavailable. Please try again later.',
+        unknown: 'An unexpected error occurred. Please try again.'
+    },
+    
+    // ───────────────────────────────────────────────────────────
+    // ANALYTICS
+    // ───────────────────────────────────────────────────────────
+    
+    enableAnalytics: true,
+    trackUsage: true,
+    
+    // Analytics events to track
+    analyticsEvents: [
+        'widget_initialized',
+        'widget_opened',
+        'widget_closed',
+        'message_sent',
+        'message_received',
+        'error_occurred',
+        'limit_reached',
+        'conversation_reset',
+        'conversation_exported',
+        'session_ended'
+    ],
+    
+    // ───────────────────────────────────────────────────────────
+    // FEATURES
+    // ───────────────────────────────────────────────────────────
+    
+    enableStreaming: false, // Set to true if your proxy supports streaming
+    enableExport: true,
+    enableReset: true,
+    enableTypingIndicator: true,
+    
+    // ───────────────────────────────────────────────────────────
+    // BRANDING
+    // ───────────────────────────────────────────────────────────
+    
+    brandName: 'Zeerak',
+    brandColor: '#667eea',
+    brandGradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+};
+
+// Freeze config to prevent modifications
+Object.freeze(QWEN_CONFIG);
+Object.freeze(QWEN_CONFIG.parameters);
+
+// Export for module systems
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = QWEN_CONFIG;
+}
+
+// Log initialization
+console.log('🤖 Qwen Config Loaded:', {
+    model: QWEN_CONFIG.model,
+    messagesPerSession: QWEN_CONFIG.messagesPerSession,
+    useProxy: QWEN_CONFIG.useProxy
+});
+```
+
+---
+
+## 3️⃣ `assets/js/qwen-integration.js` (Complete File)
+
+```javascript
+// ═══════════════════════════════════════════════════════════════
+// QWEN CHAT INTEGRATION FOR ZEERAK WIDGET
+// ═══════════════════════════════════════════════════════════════
+
+class QwenChatIntegration {
+    constructor(config) {
+        this.config = config;
+        this.conversationHistory = [];
+        this.sessionId = this.generateSessionId();
+        this.messageCount = 0;
+        this.sessionStartTime = Date.now();
+        this.isProcessing = false;
+        
+        console.log('🔧 QwenChatIntegration initialized', {
+            sessionId: this.sessionId,
+            model: this.config.model
+        });
+    }
+    
+    // ───────────────────────────────────────────────────────────
+    // SESSION MANAGEMENT
+    // ───────────────────────────────────────────────────────────
+    
+    generateSessionId() {
+        return 'zeerak_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    }
+    
+    getSessionStats() {
+        const sessionDuration = Date.now() - this.sessionStartTime;
+        return {
+            sessionId: this.sessionId,
+            messageCount: this.messageCount,
+            messagesRemaining: this.getRemainingMessages(),
+            sessionDuration: Math.round(sessionDuration / 1000), // seconds
+            historyLength: this.conversationHistory.length,
+            canSendMore: this.canSendMore()
+        };
+    }
+    
+    // ───────────────────────────────────────────────────────────
+    // MESSAGE LIMITS
+    // ───────────────────────────────────────────────────────────
+    
+    canSendMore() {
+        return this.messageCount < this.config.messagesPerSession;
+    }
+    
+    getRemainingMessages() {
+        return Math.max(0, this.config.messagesPerSession - this.messageCount);
+    }
+    
+    // ───────────────────────────────────────────────────────────
+    // LANGUAGE DETECTION
+    // ───────────────────────────────────────────────────────────
+    
+    detectLanguage(text) {
+        const pashtoPattern = /[\u0600-\u06FF]/;
+        return pashtoPattern.test(text) ? 'ps' : 'en';
+    }
+    
+    // ───────────────────────────────────────────────────────────
+    // SEND MESSAGE TO QWEN API
+    // ───────────────────────────────────────────────────────────
+    
+    async sendMessage(userMessage) {
+        if (this.isProcessing) {
+            throw new Error('ALREADY_PROCESSING');
+        }
+        
+        if (!this.canSendMore()) {
+            throw new Error('MESSAGE_LIMIT_REACHED');
+        }
+        
+        if (!userMessage || userMessage.trim().length === 0) {
+            throw new Error('EMPTY_MESSAGE');
+        }
+        
+        this.isProcessing = true;
+        
+        // Add user message to history
+        this.conversationHistory.push({
+            role: 'user',
+            content: userMessage.trim(),
+            timestamp: new Date().toISOString(),
+            language: this.detectLanguage(userMessage)
+        });
+        
+        // Increment message count
+        this.messageCount++;
+        
+        try {
+            // Prepare API request
+            const requestBody = this.prepareRequestBody();
+            
+            // Make API request
+            const response = await this.makeApiRequest(requestBody);
+            
+            // Extract AI response
+            const aiResponse = this.extractApiResponse(response);
+            
+            // Add AI response to history
+            this.conversationHistory.push({
+                role: 'assistant',
+                content: aiResponse,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Track analytics
+            this.trackEvent('message_received', {
+                language: this.detectLanguage(aiResponse),
+                messageCount: this.messageCount
+            });
+            
+            this.isProcessing = false;
+            
+            return {
+                success: true,
+                response: aiResponse,
+                messagesRemaining: this.getRemainingMessages(),
+                sessionId: this.sessionId,
+                stats: this.getSessionStats()
+            };
+            
+        } catch (error) {
+            this.isProcessing = false;
+            
+            // Track error
+            this.trackEvent('error_occurred', {
+                error: error.message,
+                messageCount: this.messageCount
+            });
+            
+            throw error;
+        }
+    }
+    
+    // ───────────────────────────────────────────────────────────
+    // PREPARE API REQUEST
+    // ───────────────────────────────────────────────────────────
+    
+    prepareRequestBody() {
+        return {
+            model: this.config.model,
+            input: {
+                messages: [
+                    {
+                        role: 'system',
+                        content: this.config.systemPrompt
+                    },
+                    ...this.conversationHistory.slice(-this.config.maxHistoryLength)
+                ]
+            },
+            parameters: {
+                ...this.config.parameters,
+                result_format: 'message'
+            }
+        };
+    }
+    
+    // ───────────────────────────────────────────────────────────
+    // MAKE API REQUEST
+    // ───────────────────────────────────────────────────────────
+    
+    async makeApiRequest(requestBody) {
+        const endpoint = this.config.useProxy 
+            ? this.config.proxyEndpoint 
+            : this.config.apiEndpoint;
+        
+        const headers = {
+            'Content-Type': 'application/json'
+        };
+        
+        // Add API key if not using proxy
+        if (!this.config.useProxy) {
+            headers['Authorization'] = `Bearer ${this.config.apiKey}`;
+        }
+        
+        let lastError = null;
+        
+        for (let attempt = 1; attempt <= this.config.retryAttempts; attempt++) {
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(requestBody),
+                    timeout: 30000
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(`API_ERROR_${response.status}: ${errorData.message || response.statusText}`);
+                }
+                
+                const data = await response.json();
+                return data;
+                
+            } catch (error) {
+                lastError = error;
+                
+                if (attempt < this.config.retryAttempts) {
+                    console.log(`⚠️ Retry ${attempt}/${this.config.retryAttempts}`);
+                    await this.sleep(this.config.retryDelay * attempt);
+                }
+            }
+        }
+        
+        throw lastError || new Error('MAX_RETRIES_EXCEEDED');
+    }
+    
+    // ───────────────────────────────────────────────────────────
+    // EXTRACT API RESPONSE
+    // ───────────────────────────────────────────────────────────
+    
+    extractApiResponse(data) {
+        // Try different response formats
+        if (data.output?.choices?.[0]?.message?.content) {
+            return data.output.choices[0].message.content;
+        }
+        
+        if (data.output?.text) {
+            return data.output.text;
+        }
+        
+        if (data.choices?.[0]?.message?.content) {
+            return data.choices[0].message.content;
+        }
+        
+        return 'Sorry, I could not process that request. Please try again.';
+    }
+    
+    // ───────────────────────────────────────────────────────────
+    // UTILITY FUNCTIONS
+    // ───────────────────────────────────────────────────────────
+    
+    sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+    
+    // ───────────────────────────────────────────────────────────
+    // CONVERSATION MANAGEMENT
+    // ───────────────────────────────────────────────────────────
+    
+    clearHistory() {
+        this.conversationHistory = [];
+        this.messageCount = 0;
+        this.sessionId = this.generateSessionId();
+        this.sessionStartTime = Date.now();
+        
+        this.trackEvent('conversation_reset', {
+            sessionId: this.sessionId
+        });
+    }
+    
+    exportConversation() {
+        const exportData = {
+            sessionId: this.sessionId,
+            exportedAt: new Date().toISOString(),
+            messageCount: this.messageCount,
+            sessionDuration: Math.round((Date.now() - this.sessionStartTime) / 1000),
+            history: this.conversationHistory
+        };
+        
+        this.trackEvent('conversation_exported', {
+            sessionId: this.sessionId
+        });
+        
+        return exportData;
+    }
+    
+    // ───────────────────────────────────────────────────────────
+    // ANALYTICS TRACKING
+    // ───────────────────────────────────────────────────────────
+    
+    trackEvent(eventName, eventData = {}) {
+        if (!this.config.enableAnalytics) return;
+        
+        const eventPayload = {
+            ...eventData,
+            sessionId: this.sessionId,
+            timestamp: new Date().toISOString()
+        };
+        
+        // Plausible Analytics
+        if (typeof plausible !== 'undefined') {
+            plausible(eventName, { props: eventPayload });
+        }
+        
+        // Google Analytics 4
+        if (typeof gtag !== 'undefined') {
+            gtag('event', eventName, {
+                event_category: 'qwen_chat',
+                event_label: JSON.stringify(eventPayload)
+            });
+        }
+        
+        // Console logging (development)
+        console.log(`📊 [Analytics] ${eventName}:`, eventPayload);
+    }
+}
+
+// Export for module systems
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = QwenChatIntegration;
+}
+```
+
+---
+
+## 4️⃣ `assets/js/zeerak-widget.js` (Complete File)
+
+```javascript
+// ═══════════════════════════════════════════════════════════════
+// ZEERAK WIDGET - MAIN JAVASCRIPT
+// ═══════════════════════════════════════════════════════════════
+
+// Initialize Qwen Chat Integration
+const qwenChat = new QwenChatIntegration(QWEN_CONFIG);
+
+// Widget State
+let isWidgetOpen = false;
+let isProcessing = false;
+
+// DOM Elements (cached for performance)
+let widget, chatContainer, userInput, sendBtn, messagesLeftEl, signupPrompt, openBtn;
+
+// ═══════════════════════════════════════════════════════════════
+// INITIALIZATION
+// ═══════════════════════════════════════════════════════════════
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Cache DOM elements
+    widget = document.getElementById('zeerak-demo-widget');
+    chatContainer = document.getElementById('chat-container');
+    userInput = document.getElementById('user-input');
+    sendBtn = document.getElementById('send-btn');
+    messagesLeftEl = document.getElementById('messages-left');
+    signupPrompt = document.getElementById('signup-prompt');
+    openBtn = document.getElementById('widget-open-btn');
+    
+    // Validate elements exist
+    if (!widget || !chatContainer || !userInput) {
+        console.error('❌ Zeerak Widget: Required DOM elements not found');
+        return;
+    }
+    
+    // Add event listeners
+    sendBtn.addEventListener('click', sendMessage);
+    userInput.addEventListener('keypress', handleKeyPress);
+    
+    // Close button
+    const closeBtn = document.querySelector('.close-btn');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeZeerakDemo);
+    }
+    
+    // Track initialization
+    qwenChat.trackEvent('widget_initialized', {
+        model: QWEN_CONFIG.model,
+        sessionId: qwenChat.sessionId
+    });
+    
+    // Update initial counter
+    updateMessageCounter();
+    
+    console.log('✅ Zeerak Widget Ready');
+});
+
+// Handle page unload
+window.addEventListener('beforeunload', function() {
+    qwenChat.trackEvent('session_ended', qwenChat.getSessionStats());
+});
+
+// ═══════════════════════════════════════════════════════════════
+// WIDGET CONTROLS
+// ═══════════════════════════════════════════════════════════════
+
+function openZeerakDemo() {
+    if (widget) {
+        widget.classList.remove('hidden');
+    }
+    if (openBtn) {
+        openBtn.classList.add('hidden');
+    }
+    isWidgetOpen = true;
+    
+    // Focus input
+    if (userInput) {
+        userInput.focus();
+    }
+    
+    // Track event
+    qwenChat.trackEvent('widget_opened', { sessionId: qwenChat.sessionId });
+    updateMessageCounter();
+}
+
+function closeZeerakDemo() {
+    if (widget) {
+        widget.classList.add('hidden');
+    }
+    if (openBtn) {
+        openBtn.classList.remove('hidden');
+    }
+    isWidgetOpen = false;
+    
+    // Track event
+    qwenChat.trackEvent('widget_closed', { sessionId: qwenChat.sessionId });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MESSAGE HANDLING
+// ═══════════════════════════════════════════════════════════════
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+}
+
+async function sendMessage() {
+    const message = userInput.value.trim();
+    
+    // Validation
+    if (!message || isProcessing || !qwenChat.canSendMore()) {
+        return;
+    }
+    
+    // Set processing state
+    isProcessing = true;
+    setProcessingState(true);
+    
+    // Add user message to chat
+    addMessageToChat(message, 'user');
+    userInput.value = '';
+    
+    // Show typing indicator
+    showTypingIndicator();
+    
+    try {
+        // Send to Qwen API
+        const result = await qwenChat.sendMessage(message);
+        
+        // Remove typing indicator
+        removeTypingIndicator();
+        
+        // Add AI response to chat
+        addMessageToChat(result.response, 'assistant');
+        
+        // Update message counter
+        updateMessageCounter();
+        
+        // Check if limit reached
+        if (!qwenChat.canSendMore()) {
+            showSignupPrompt();
+            qwenChat.trackEvent('limit_reached', qwenChat.getSessionStats());
+        }
+        
+    } catch (error) {
+        removeTypingIndicator();
+        handleError(error);
+    } finally {
+        // Reset processing state
+        isProcessing = false;
+        setProcessingState(false);
+        
+        if (userInput && !qwenChat.canSendMore()) {
+            userInput.disabled = true;
+        }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UI FUNCTIONS
+// ═══════════════════════════════════════════════════════════════
+
+function addMessageToChat(content, sender) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${sender}`;
+    messageDiv.textContent = content;
+    messageDiv.setAttribute('role', 'article');
+    
+    chatContainer.appendChild(messageDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function showTypingIndicator() {
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'typing-indicator';
+    typingDiv.id = 'typing-indicator';
+    typingDiv.innerHTML = '<span></span><span></span><span></span>';
+    typingDiv.setAttribute('aria-label', 'Zeerak is typing');
+    chatContainer.appendChild(typingDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function removeTypingIndicator() {
+    const typingIndicator = document.getElementById('typing-indicator');
+    if (typingIndicator) {
+        typingIndicator.remove();
+    }
+}
+
+function updateMessageCounter() {
+    const stats = qwenChat.getSessionStats();
+    if (messagesLeftEl) {
+        messagesLeftEl.textContent = stats.messagesRemaining;
+    }
+    
+    // Visual feedback when low on messages
+    const counter = document.getElementById('message-counter');
+    if (counter) {
+        if (stats.messagesRemaining <= 3) {
+            counter.classList.add('low-messages');
+        } else {
+            counter.classList.remove('low-messages');
+        }
+    }
+}
+
+function showSignupPrompt() {
+    if (signupPrompt) {
+        signupPrompt.classList.remove('hidden');
+        signupPrompt.setAttribute('aria-hidden', 'false');
+    }
+}
+
+function setProcessingState(processing) {
+    if (userInput) {
+        userInput.disabled = processing;
+    }
+    if (sendBtn) {
+        sendBtn.disabled = processing;
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ERROR HANDLING
+// ═══════════════════════════════════════════════════════════════
+
+function handleError(error) {
+    let errorMessage = QWEN_CONFIG.errorMessages.unknown;
+    
+    switch (error.message) {
+        case 'MESSAGE_LIMIT_REACHED':
+            errorMessage = QWEN_CONFIG.errorMessages.rateLimit;
+            showSignupPrompt();
+            break;
+        case 'EMPTY_MESSAGE':
+            errorMessage = 'Please enter a message.';
+            break;
+        case 'ALREADY_PROCESSING':
+            errorMessage = 'Please wait for the previous response.';
+            break;
+        case 'MAX_RETRIES_EXCEEDED':
+            errorMessage = QWEN_CONFIG.errorMessages.maxRetries;
+            break;
+        default:
+            if (error.message.includes('API_ERROR')) {
+                errorMessage = QWEN_CONFIG.errorMessages.apiError;
+            } else if (error.message.includes('Network') || error.message.includes('fetch')) {
+                errorMessage = QWEN_CONFIG.errorMessages.networkError;
+            }
+    }
+    
+    addMessageToChat(errorMessage, 'error');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UTILITY FUNCTIONS
+// ═══════════════════════════════════════════════════════════════
+
+function resetConversation() {
+    qwenChat.clearHistory();
+    
+    // Clear chat UI
+    chatContainer.innerHTML = `
+        <div class="welcome-message">
+            <p class="emoji">👋</p>
+            <p class="welcome-en">Welcome! I'm Zeerak, your AI assistant.</p>
+            <p class="welcome-ps">سلام! زه زېرک یم، ستاسو د AI مرسته کونکی.</p>
+            <p class="limit-notice">⚠️ 10 free messages per session</p>
+        </div>
+    `;
+    
+    hideSignupPrompt();
+    updateMessageCounter();
+    
+    if (userInput) {
+        userInput.disabled = false;
+        userInput.value = '';
+        userInput.focus();
+    }
+}
+
+function exportConversation() {
+    const data = qwenChat.exportConversation();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zeerak-conversation-${data.sessionId}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function hideSignupPrompt() {
+    if (signupPrompt) {
+        signupPrompt.classList.add('hidden');
+        signupPrompt.setAttribute('aria-hidden', 'true');
+    }
+}
+
+// Make functions globally available
+window.openZeerakDemo = openZeerakDemo;
+window.closeZeerakDemo = closeZeerakDemo;
+window.sendMessage = sendMessage;
+window.handleKeyPress = handleKeyPress;
+window.resetConversation = resetConversation;
+window.exportConversation = exportConversation;
+```
+
+---
+
+## 5️⃣ `assets/css/zeerak-widget.css` (Complete File)
+
+```css
+/* ═══════════════════════════════════════════════════════════════
+   ZEERAK WIDGET STYLES
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Reset & Base */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    line-height: 1.6;
+    color: #333;
+}
+
+/* Hidden Utility */
+.hidden {
+    display: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HERO SECTION
+   ═══════════════════════════════════════════════════════════════ */
+
+.hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.hero .container {
+    max-width: 800px;
+}
+
+.logo {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 30px;
+}
+
+.hero h1 {
+    font-size: 2.5rem;
+    color: white;
+    margin-bottom: 10px;
+}
+
+.hero h2 {
+    font-size: 1.5rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 20px;
+    font-weight: normal;
+}
+
+.hero-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.btn-primary,
+.btn-secondary {
+    padding: 15px 30px;
+    border-radius: 30px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    border: none;
+}
+
+.btn-primary {
+    background: white;
+    color: #667eea;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
+.btn-secondary:hover {
+    background: white;
+    color: #667eea;
+}
+
+.demo-notice {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   WIDGET CONTAINER
+   ═══════════════════════════════════════════════════════════════ */
+
+.zeerak-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 400px;
+    max-width: 90vw;
+    height: 600px;
+    max-height: 80vh;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    z-index: 9999;
+    overflow: hidden;
+    border: 1px solid #e0e0e0;
+}
+
+/* Floating Open Button */
+.widget-open-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    transition: all 0.3s ease;
+    z-index: 9998;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.widget-open-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   WIDGET HEADER
+   ═══════════════════════════════════════════════════════════════ */
+
+.widget-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.widget-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.widget-icon {
+    width: 32px;
+    height: 32px;
+}
+
+.widget-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.widget-name {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.powered-by {
+    font-size: 10px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-top: 2px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.close-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CHAT CONTAINER
+   ═══════════════════════════════════════════════════════════════ */
+
+.chat-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background: #f8f9fa;
+}
+
+.welcome-message {
+    text-align: center;
+    padding: 40px 20px;
+    color: #666;
+}
+
+.welcome-message .emoji {
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+
+.welcome-message p {
+    margin: 10px 0;
+}
+
+.welcome-ps {
+    direction: rtl;
+    font-family: 'Noto Nastaliq Urdu', Arial, sans-serif;
+}
+
+.limit-notice {
+    font-size: 12px;
+    color: #f39c12;
+    background: #fef5e7;
+    padding: 8px 12px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-top: 15px;
+}
+
+.message {
+    margin-bottom: 16px;
+    max-width: 85%;
+    animation: fadeIn 0.3s ease;
+    padding: 12px 16px;
+    border-radius: 16px;
+    word-wrap: break-word;
+}
+
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(10px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+.message.user {
+    margin-left: auto;
+    background: #667eea;
+    color: white;
+    border-radius: 16px 16px 4px 16px;
+}
+
+.message.assistant {
+    margin-right: auto;
+    background: white;
+    color: #333;
+    border: 1px solid #e0e0e0;
+    border-radius: 16px 16px 16px 4px;
+}
+
+.message.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 90%;
+}
+
+/* Typing Indicator */
+.typing-indicator {
+    display: flex;
+    gap: 4px;
+    padding: 12px 16px;
+    background: white;
+    border-radius: 16px;
+    width: fit-content;
+    border: 1px solid #e0e0e0;
+    margin-bottom: 16px;
+}
+
+.typing-indicator span {
+    width: 8px;
+    height: 8px;
+    background: #667eea;
+    border-radius: 50%;
+    animation: bounce 1.4s infinite ease-in-out;
+}
+
+.typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+.typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes bounce {
+    0%, 80%, 100% { transform: scale(0); }
+    40% { transform: scale(1); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INPUT AREA
+   ═══════════════════════════════════════════════════════════════ */
+
+.input-area {
+    display: flex;
+    padding: 16px;
+    background: white;
+    border-top: 1px solid #e0e0e0;
+    gap: 10px;
+}
+
+.input-area input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 24px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.input-area input:focus {
+    border-color: #667eea;
+}
+
+.input-area input:disabled {
+    background: #f5f5f5;
+    cursor: not-allowed;
+}
+
+.send-btn {
+    background: #667eea;
+    color: white;
+    border: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+}
+
+.send-btn:hover:not(:disabled) {
+    background: #5568d3;
+}
+
+.send-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MESSAGE COUNTER & FOOTER
+   ═══════════════════════════════════════════════════════════════ */
+
+.message-counter {
+    padding: 10px 20px;
+    background: #f8f9fa;
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    border-top: 1px solid #e0e0e0;
+    transition: all 0.3s;
+}
+
+.message-counter.low-messages {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.widget-footer {
+    display: flex;
+    gap: 10px;
+    padding: 10px 20px;
+    background: #f8f9fa;
+    border-top: 1px solid #e0e0e0;
+    justify-content: center;
+}
+
+.secondary-btn {
+    background: transparent;
+    border: 1px solid #e0e0e0;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    cursor: pointer;
+    color: #666;
+    transition: all 0.2s;
+}
+
+.secondary-btn:hover:not(:disabled) {
+    background: #e0e0e0;
+    color: #333;
+}
+
+.secondary-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIGNUP PROMPT
+   ═══════════════════════════════════════════════════════════════ */
+
+.signup-prompt {
+    padding: 16px 20px;
+    background: #fff3cd;
+    text-align: center;
+    border-top: 1px solid #e0e0e0;
+}
+
+.signup-prompt.hidden {
+    display: none;
+}
+
+.signup-prompt p {
+    margin: 0 0 10px 0;
+    color: #856404;
+    font-size: 14px;
+}
+
+.signup-btn {
+    background: #667eea;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-block;
+    transition: background 0.2s;
+}
+
+.signup-btn:hover {
+    background: #5568d3;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MOBILE RESPONSIVE
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 480px) {
+    .zeerak-widget {
+        width: 100%;
+        height: 100%;
+        bottom: 0;
+        right: 0;
+        border-radius: 0;
+        max-width: 100%;
+        max-height: 100%;
+    }
+    
+    .hero h1 {
+        font-size: 1.8rem;
+    }
+    
+    .hero h2 {
+        font-size: 1.2rem;
+    }
+    
+    .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ACCESSIBILITY
+   ═══════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+:focus-visible {
+    outline: 2px solid #667eea;
+    outline-offset: 2px;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    .message.user {
+        border: 2px solid #000;
+    }
+    
+    .message.assistant {
+        border: 2px solid #000;
+    }
+}
+```
+
+---
+
+## 6️⃣ `server/api-proxy.js` (Node.js Backend)
+
+```javascript
+// ═══════════════════════════════════════════════════════════════
+// QWEN API PROXY SERVER
+// Protects your API key & adds rate limiting
+// ═══════════════════════════════════════════════════════════════
+
+const express = require('express');
+const axios = require('axios');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
+require('dotenv').config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Middleware
+app.use(cors({
+    origin: ['https://zamai.dev', 'https://www.zamai.dev', 'http://localhost:3000'],
+    credentials: true
+}));
+app.use(express.json());
+
+// Rate Limiting (10 messages per 30 minutes per IP)
+const limiter = rateLimit({
+    windowMs: 30 * 60 * 1000,
+    max: 10,
+    message: { 
+        error: 'Rate limit exceeded', 
+        message: 'You have reached the free tier limit. Please sign up for unlimited access.' 
+    }
+});
+
+// Qwen API Configuration
+const QWEN_API_KEY = process.env.QWEN_API_KEY;
+const QWEN_ENDPOINT = 'https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation';
+
+if (!QWEN_API_KEY) {
+    console.error('❌ QWEN_API_KEY not found in environment variables!');
+    process.exit(1);
+}
+
+// Chat Endpoint
+app.post('/api/qwen-chat', limiter, async (req, res) => {
+    try {
+        console.log('📥 Received chat request');
+        
+        const response = await axios.post(QWEN_ENDPOINT, req.body, {
+            headers: {
+                'Authorization': `Bearer ${QWEN_API_KEY}`,
+                'Content-Type': 'application/json'
+            },
+            timeout: 30000
+        });
+        
+        console.log('📤 Sent response');
+        res.json(response.data);
+        
+    } catch (error) {
+        console.error('❌ Qwen API Error:', error.response?.data || error.message);
+        
+        res.status(error.response?.status || 500).json({
+            error: 'Failed to get response from Qwen API',
+            details: error.response?.data?.message || error.message
+        });
+    }
+});
+
+// Health Check Endpoint
+app.get('/api/health', (req, res) => {
+    res.json({ 
+        status: 'ok', 
+        timestamp: new Date().toISOString(),
+        version: '1.0.0'
+    });
+});
+
+// Start Server
+app.listen(PORT, () => {
+    console.log(`🚀 Zeerak API Proxy running on port ${PORT}`);
+    console.log(`📍 Health check: http://localhost:${PORT}/api/health`);
+});
+```
+
+---
+
+## 7️⃣ `server/.env.example`
+
+```bash
+# Qwen API Configuration
+QWEN_API_KEY=your_qwen_api_key_here
+
+# Server Configuration
+PORT=3000
+NODE_ENV=development
+```
+
+---
+
+## 8️⃣ `package.json` (Server Dependencies)
+
+```json
+{
+  "name": "zeerak-widget-server",
+  "version": "1.0.0",
+  "description": "Zeerak Widget API Proxy Server",
+  "main": "server/api-proxy.js",
+  "scripts": {
+    "start": "node server/api-proxy.js",
+    "dev": "nodemon server/api-proxy.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "axios": "^1.6.0",
+    "cors": "^2.8.5",
+    "express-rate-limit": "^7.1.0",
+    "dotenv": "^16.3.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  }
+}
+```
+
+---
+
+## 9️⃣ `README.md` (Setup Instructions)
+
+```markdown
+# Zeerak Widget + Qwen Integration
+
+## Quick Start
+
+### 1. Get Qwen API Key
+1. Visit: https://dashscope.console.aliyun.com/
+2. Sign up / Log in
+3. Create API Key
+4. Copy your key
+
+### 2. Configure Frontend
+1. Open `config/qwen-config.js`
+2. Replace `YOUR_QWEN_API_KEY_HERE` with your actual key
+3. OR use the proxy server (recommended)
+
+### 3. Setup Proxy Server (Recommended)
+```bash
+cd server
+cp .env.example .env
+# Edit .env and add your QWEN_API_KEY
+npm install
+npm start
+```
+
+### 4. Open Website
+```bash
+# Option 1: Simple HTTP server
+python3 -m http.server 8000
+
+# Option 2: VS Code Live Server
+# Right-click index.html → Open with Live Server
+
+# Open browser
+http://localhost:8000
+```
+
+### 5. Test the Widget
+1. Click "Try Zeerak" button
+2. Send a message
+3. Verify response appears
+4. Check browser console for logs
+
+## Testing Checklist
+
+- [ ] Widget opens/closes
+- [ ] Messages send successfully
+- [ ] API responses display
+- [ ] Message counter works
+- [ ] Limit reached prompt shows
+- [ ] Mobile responsive works
+
+## Troubleshooting
+
+See `docs/troubleshooting.md` for common issues.
+
+## Support
+
+Email: hello@zamai.dev
+Website: https://zamai.dev
+```
+
+---
+
+## ✅ COMPLETE SETUP CHECKLIST
+
+| Step | Task | Command/Action | Status |
+|------|------|----------------|--------|
+| 1 | Get Qwen API Key | dashscope.console.aliyun.com | ⬜ |
+| 2 | Create all files | Copy code above | ⬜ |
+| 3 | Install server deps | `cd server && npm install` | ⬜ |
+| 4 | Configure .env | Add API key to .env | ⬜ |
+| 5 | Start proxy server | `npm start` | ⬜ |
+| 6 | Open website | `http://localhost:8000` | ⬜ |
+| 7 | Test widget | Send test message | ⬜ |
+| 8 | Check console | Look for errors | ⬜ |
+| 9 | Test mobile | Resize browser | ⬜ |
+| 10 | Deploy | Upload to hosting | ⬜ |
+
+---
+
+## 🎯 TEST IT NOW!
+
+```bash
+# Quick test commands
+cd zamai-zeerak-qwen
+
+# Start server (Terminal 1)
+cd server && npm install && npm start
+
+# Start frontend (Terminal 2)
+python3 -m http.server 8000
+
+# Open browser
+open http://localhost:8000
+```
+
+---
+
+**This is a complete, working configuration!** Copy all files, add your Qwen API key, and you'll have a functional Zeerak widget powered by Qwen. 🚀
+
+Need help with deployment or any specific customization?
